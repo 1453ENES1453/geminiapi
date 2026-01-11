@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dictionary Lookup (dictionaryapi.dev)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    /* Small polish for smoother show/hide */
+    [data-hidden="true"] { display: none; }
+  </style>
+</head>
+<body class="min-h-dvh bg-slate-950 text-slate-100">
+  <main class="mx-auto w-full max-w-3xl px-4 py-10">
+    <header class="mb-8">
+      <h1 class="text-2xl font-semibold tracking-tight">İngilizce Öğrenme Platformu</h1>
+      <p class="mt-2 text-slate-300">
+        Sözlük API: <a class="underline decoration-slate-500 hover:decoration-slate-200" href="https://api.dictionaryapi.dev" target="_blank" rel="noreferrer">dictionaryapi.dev</a>
+        · AI Çeviri: <span class="text-indigo-300">Gemini Pro</span>
+      </p>
+    </header>
+
+    <!-- TRANSLATE (AI) SECTION -->
+    <section class="mb-6 rounded-2xl bg-gradient-to-br from-indigo-900/40 to-purple-900/40 ring-1 ring-indigo-400/30 p-5">
+      <div class="flex items-center gap-2 mb-4">
+        <svg class="w-6 h-6 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        </svg>
+        <h2 class="text-lg font-semibold text-indigo-100">Translate (AI)</h2>
+        <span class="ml-auto text-xs bg-indigo-500/30 text-indigo-200 px-2 py-1 rounded-full">Gemini Pro</span>
+      </div>
+      
+      <form id="translateForm" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div class="flex-1">
+          <label for="translateInput" class="block text-sm font-medium text-slate-200">İngilizce Kelime veya Cümle</label>
+          <input
+            id="translateInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Örn: beautiful, I love learning"
+            class="mt-1 w-full rounded-xl bg-slate-950/50 px-4 py-3 text-slate-100 ring-1 ring-indigo-400/30 outline-none focus:ring-2 focus:ring-indigo-400"
+            required
+          />
+        </div>
+
+        <button
+          id="translateBtn"
+          type="submit"
+          class="rounded-xl bg-indigo-500 px-5 py-3 font-medium text-white hover:bg-indigo-400 active:bg-indigo-600 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          Çevir
+        </button>
+      </form>
+
+      <div id="translateError" data-hidden="true" class="mt-4 rounded-xl bg-rose-500/10 px-4 py-3 text-rose-200 ring-1 ring-rose-400/30">
+        <p id="translateErrorText">Hata</p>
+      </div>
+
+      <div id="translateResult" data-hidden="true" class="mt-4 rounded-xl bg-slate-950/30 px-4 py-4 ring-1 ring-indigo-400/20">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-indigo-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+          </svg>
+          <div class="flex-1">
+            <p class="text-xs font-medium text-indigo-300 mb-2">Türkçe Anlamı:</p>
+            <div id="translateOutput" class="text-slate-100 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-slate-900/60 ring-1 ring-white/10 p-5">
+      <form id="searchForm" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div class="flex-1">
+          <label for="wordInput" class="block text-sm font-medium text-slate-200">Kelime</label>
+          <input
+            id="wordInput"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="Örn: example, beautiful, run"
+            class="mt-1 w-full rounded-xl bg-slate-950/50 px-4 py-3 text-slate-100 ring-1 ring-white/10 outline-none focus:ring-2 focus:ring-indigo-400"
+            required
+          />
+        </div>
+
+        <button
+          id="searchBtn"
+          type="submit"
+          class="rounded-xl bg-indigo-500 px-5 py-3 font-medium text-white hover:bg-indigo-400 active:bg-indigo-600 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          Ara
+        </button>
+      </form>
+
+      <div id="error" data-hidden="true" class="mt-4 rounded-xl bg-rose-500/10 px-4 py-3 text-rose-200 ring-1 ring-rose-400/30">
+        <p id="errorText">Hata</p>
+      </div>
+    </section>
+
+    <section id="resultCard" data-hidden="true" class="mt-6 rounded-2xl bg-slate-900/60 ring-1 ring-white/10 p-5">
+      <div class="flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-semibold">
+              <span id="outWord" class="text-indigo-300"></span>
+            </h2>
+            <p class="mt-1 text-slate-300">
+              <span class="text-slate-400">Fonetik:</span>
+              <span id="outPhonetic" class="ml-2"></span>
+            </p>
+          </div>
+          <div class="sm:text-right">
+            <p class="text-slate-300">
+              <span class="text-slate-400">Kelime türü:</span>
+              <span id="outPartOfSpeech" class="ml-2 font-medium"></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Ses Oynatıcı -->
+        <div id="audioContainer" data-hidden="true" class="flex items-center gap-3 rounded-xl bg-slate-950/50 px-4 py-3 ring-1 ring-white/10">
+          <button id="playBtn" class="flex items-center justify-center w-10 h-10 rounded-full bg-indigo-500 hover:bg-indigo-400 active:bg-indigo-600 transition-colors">
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+            </svg>
+          </button>
+          <span class="text-sm text-slate-300">Telaffuzu dinle</span>
+          <audio id="audioPlayer" preload="none"></audio>
+        </div>
+
+        <!-- Anlamlar Listesi -->
+        <div>
+          <h3 class="text-lg font-medium text-slate-200 mb-3">Anlamlar</h3>
+          <div id="definitionsList" class="flex flex-col gap-4"></div>
+        </div>
+
+        <p class="mt-2 text-xs text-slate-400">
+          Not: API'nin döndürdüğü JSON doğrudan basılmadan, sadece istenen alanlar (kelime, fonetik, ses dosyası, kelime türü ve 2-3 anlam) ayıklanarak gösterilir.
+        </p>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-xs text-slate-500">
+      <p>Bu sayfa istemci tarafında çalışır; sunucu gerektirmez.</p>
+    </footer>
+  </main>
+
+  <script>
+    const API_BASE = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
+    
+    // ═══════════════════════════════════════════════════════════════════
+    // 🚀 VERCEL DEPLOYMENT
+    // ═══════════════════════════════════════════════════════════════════
+    // Artık relative path kullanıyoruz! 
+    // Vercel'de: /api/translate otomatik olarak serverless function'a gider
+    // Localhost'ta da aynı şekilde çalışır (vercel dev komutuyla)
+    // ═══════════════════════════════════════════════════════════════════
+
+    const els = {
+      form: document.getElementById('searchForm'),
+      input: document.getElementById('wordInput'),
+      btn: document.getElementById('searchBtn'),
+      error: document.getElementById('error'),
+      errorText: document.getElementById('errorText'),
+      resultCard: document.getElementById('resultCard'),
+      outWord: document.getElementById('outWord'),
+      outPhonetic: document.getElementById('outPhonetic'),
+      outPartOfSpeech: document.getElementById('outPartOfSpeech'),
+      audioContainer: document.getElementById('audioContainer'),
+      audioPlayer: document.getElementById('audioPlayer'),
+      playBtn: document.getElementById('playBtn'),
+      definitionsList: document.getElementById('definitionsList'),
+      // Translate elements
+      translateForm: document.getElementById('translateForm'),
+      translateInput: document.getElementById('translateInput'),
+      translateBtn: document.getElementById('translateBtn'),
+      translateError: document.getElementById('translateError'),
+      translateErrorText: document.getElementById('translateErrorText'),
+      translateResult: document.getElementById('translateResult'),
+      translateOutput: document.getElementById('translateOutput')
+    };
+
+    function setHidden(node, hidden) {
+      node.setAttribute('data-hidden', hidden ? 'true' : 'false');
+    }
+
+    function showError(message) {
+      els.errorText.textContent = message;
+      setHidden(els.error, false);
+    }
+
+    function clearError() {
+      els.errorText.textContent = '';
+      setHidden(els.error, true);
+    }
+
+    function clearResults() {
+      els.outWord.textContent = '';
+      els.outPhonetic.textContent = '';
+      els.outPartOfSpeech.textContent = '';
+      els.definitionsList.innerHTML = '';
+      setHidden(els.audioContainer, true);
+      setHidden(els.resultCard, true);
+    }
+
+    function fillResults(data) {
+      // Sadece ilk kelime kaydını al (data[0])
+      const entry = data?.[0];
+      if (!entry) return;
+
+      const word = entry.word ?? '';
+      const phonetic = entry.phonetic ?? '';
+
+      // İlk kelime türünü al
+      const firstMeaning = entry.meanings?.[0];
+      if (!firstMeaning) return;
+
+      const partOfSpeech = firstMeaning.partOfSpeech ?? '';
+
+      // Ses dosyası bul (phonetics array içinden audio olan ilk öğe)
+      let audioUrl = '';
+      if (entry.phonetics && Array.isArray(entry.phonetics)) {
+        for (const ph of entry.phonetics) {
+          if (ph.audio && ph.audio.trim() !== '') {
+            audioUrl = ph.audio;
+            break;
+          }
+        }
+      }
+
+      // 2-3 adet anlam seç (definitions array'den)
+      const definitions = firstMeaning.definitions ?? [];
+      const selectedDefs = definitions.slice(0, 3); // İlk 2-3 tanımı al
+
+      // Kelime ve fonetik bilgileri yazdır
+      els.outWord.textContent = word;
+      els.outPhonetic.textContent = phonetic;
+      els.outPartOfSpeech.textContent = partOfSpeech;
+
+      // Ses dosyası varsa oynatıcıyı göster
+      if (audioUrl) {
+        els.audioPlayer.src = audioUrl;
+        setHidden(els.audioContainer, false);
+      } else {
+        setHidden(els.audioContainer, true);
+      }
+
+      // Anlamları listele
+      els.definitionsList.innerHTML = '';
+      selectedDefs.forEach((def, index) => {
+        const defDiv = document.createElement('div');
+        defDiv.className = 'rounded-xl bg-slate-950/30 px-4 py-3 ring-1 ring-white/5';
+
+        const defNum = document.createElement('div');
+        defNum.className = 'text-xs font-medium text-indigo-400 mb-1';
+        defNum.textContent = `${index + 1}. Anlam`;
+
+        const defText = document.createElement('p');
+        defText.className = 'text-slate-100 leading-relaxed';
+        defText.textContent = def.definition ?? '';
+
+        defDiv.appendChild(defNum);
+        defDiv.appendChild(defText);
+
+        // Örnek cümle varsa ekle
+        if (def.example && def.example.trim() !== '') {
+          const exampleLabel = document.createElement('p');
+          exampleLabel.className = 'mt-2 text-xs font-medium text-slate-400';
+          exampleLabel.textContent = 'Örnek:';
+
+          const exampleText = document.createElement('p');
+          exampleText.className = 'mt-1 text-slate-300 italic leading-relaxed';
+          exampleText.textContent = `"${def.example}"`;
+
+          defDiv.appendChild(exampleLabel);
+          defDiv.appendChild(exampleText);
+        }
+
+        els.definitionsList.appendChild(defDiv);
+      });
+
+      setHidden(els.resultCard, false);
+    }
+
+    async function lookup(word) {
+      const url = API_BASE + encodeURIComponent(word);
+
+      const res = await fetch(url, { method: 'GET' });
+      if (!res.ok) {
+        // dictionaryapi.dev genelde 404 döner
+        throw new Error('NOT_FOUND');
+      }
+      return await res.json();
+    }
+
+    function setLoading(isLoading) {
+      els.btn.disabled = isLoading;
+      els.input.disabled = isLoading;
+      els.btn.textContent = isLoading ? 'Aranıyor…' : 'Ara';
+    }
+
+    // Ses oynatma
+    els.playBtn.addEventListener('click', () => {
+      if (els.audioPlayer.src) {
+        els.audioPlayer.play();
+      }
+    });
+
+    els.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const q = els.input.value.trim();
+      clearError();
+      clearResults();
+
+      if (!q) {
+        showError('Lütfen bir kelime girin.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const data = await lookup(q);
+
+        // Beklenen minimum alanlar yoksa da "bulunamadı" gibi davran.
+        const hasMinimum = Boolean(
+          data?.[0]?.word &&
+          data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition
+        );
+
+        if (!hasMinimum) {
+          showError('Kelime bulundu ama beklenen alanlar alınamadı.');
+          return;
+        }
+
+        fillResults(data);
+      } catch (err) {
+        showError('Kelime bulunamadı. Lütfen farklı bir kelime deneyin.');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // UX: Sayfa açılınca input'a odaklan
+    els.input.focus();
+
+    // ========== TRANSLATE (AI) FUNCTIONS ==========
+
+    function showTranslateError(message) {
+      els.translateErrorText.textContent = message;
+      setHidden(els.translateError, false);
+    }
+
+    function clearTranslateError() {
+      els.translateErrorText.textContent = '';
+      setHidden(els.translateError, true);
+    }
+
+    function clearTranslateResult() {
+      els.translateOutput.textContent = '';
+      setHidden(els.translateResult, true);
+    }
+
+    function setTranslateLoading(isLoading) {
+      els.translateBtn.disabled = isLoading;
+      els.translateInput.disabled = isLoading;
+      els.translateBtn.textContent = isLoading ? 'Çevriliyor…' : 'Çevir';
+    }
+
+    async function translateWithAI(text) {
+      // ✅ Relative path kullanıyoruz - Vercel'de otomatik çalışır!
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'API hatası');
+      }
+
+      return await res.json();
+    }
+
+    els.translateForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const text = els.translateInput.value.trim();
+      clearTranslateError();
+      clearTranslateResult();
+
+      if (!text) {
+        showTranslateError('Lütfen bir kelime veya cümle girin.');
+        return;
+      }
+
+      setTranslateLoading(true);
+      try {
+        const data = await translateWithAI(text);
+
+        if (!data.translation) {
+          showTranslateError('Çeviri alınamadı.');
+          return;
+        }
+
+        els.translateOutput.textContent = data.translation;
+        setHidden(els.translateResult, false);
+      } catch (err) {
+        showTranslateError(`Hata: ${err.message}`);
+      } finally {
+        setTranslateLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

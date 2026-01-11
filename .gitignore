@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment variables (ÖNEMLİ: API key'ler GitHub'a gitmemeli!)
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
